@@ -1,0 +1,63 @@
+digraph UML {
+  graph [rankdir=LR, bgcolor="white", pad="0.25", nodesep="0.42", ranksep="0.72", fontname="Arial", labelloc="t", label="Order Management System – UML (Five Design Patterns)", fontsize=20];
+  node [shape=record, style="rounded,filled", fillcolor="#F8FAFC", color="#334155", fontname="Arial", fontsize=10, margin="0.10,0.06"];
+  edge [fontname="Arial", fontsize=9, color="#475569", arrowsize=0.8];
+
+  subgraph cluster_state {
+    label="<<State>>  State Pattern"; color="#64748B"; style="rounded";
+    Order [label="{Order|state : OrderState\\npaymentStrategy : PaymentStrategy|pay() / ship() / deliver() / cancel()}"];
+    OrderState [label="{«interface» OrderState|pay()\\nship()\\ndeliver()\\ncancel()}"];
+    PendingState [label="{PendingState}"]; PaidState [label="{PaidState}"];
+    ShippedState [label="{ShippedState}"]; DeliveredState [label="{DeliveredState}"];
+    CancelledState [label="{CancelledState}"];
+    PendingState -> OrderState [style=dashed, arrowhead=empty, label="implements"];
+    PaidState -> OrderState [style=dashed, arrowhead=empty];
+    ShippedState -> OrderState [style=dashed, arrowhead=empty];
+    DeliveredState -> OrderState [style=dashed, arrowhead=empty];
+    CancelledState -> OrderState [style=dashed, arrowhead=empty];
+    Order -> OrderState [dir=both, arrowtail=odiamond, arrowhead=none, label="current state"];
+  }
+
+  subgraph cluster_strategy {
+    label="<<Strategy>>  Strategy Pattern"; color="#64748B"; style="rounded";
+    PaymentStrategy [label="{«interface» PaymentStrategy|pay(amount)}"];
+    CardPayment [label="{CardPayment}"]; CashOnDelivery [label="{CashOnDelivery}"];
+    CardPayment -> PaymentStrategy [style=dashed, arrowhead=empty, label="implements"];
+    CashOnDelivery -> PaymentStrategy [style=dashed, arrowhead=empty];
+    Order -> PaymentStrategy [dir=both, arrowtail=odiamond, arrowhead=none, label="selected strategy"];
+  }
+
+  subgraph cluster_adapter {
+    label="<<Adapter>>  Adapter Pattern"; color="#64748B"; style="rounded";
+    PayPalAdapter [label="{PayPalAdapter|pay(amount)}"];
+    ExternalPayPalLib [label="{ExternalPayPalLib|makeTransaction(value,currency)}"];
+    PayPalAdapter -> PaymentStrategy [style=dashed, arrowhead=empty, label="implements"];
+    PayPalAdapter -> ExternalPayPalLib [dir=both, arrowtail=odiamond, arrowhead=none, label="adapts"];
+  }
+
+  subgraph cluster_decorator {
+    label="<<Decorator>>  Decorator Pattern"; color="#64748B"; style="rounded";
+    OrderService [label="{«interface» OrderService|createOrder(total)\\ngetOrder(id)}"];
+    BasicOrderService [label="{BasicOrderService}"];
+    CachingOrderService [label="{CachingOrderService|cache : Map}"];
+    LoggingOrderService [label="{LoggingOrderService}"];
+    BasicOrderService -> OrderService [style=dashed, arrowhead=empty, label="implements"];
+    CachingOrderService -> OrderService [style=dashed, arrowhead=empty, label="implements"];
+    LoggingOrderService -> OrderService [style=dashed, arrowhead=empty, label="implements"];
+    CachingOrderService -> OrderService [dir=both, arrowtail=odiamond, arrowhead=none, label="wraps"];
+    LoggingOrderService -> OrderService [dir=both, arrowtail=odiamond, arrowhead=none, label="wraps"];
+    BasicOrderService -> Order [style=dashed, arrowhead=vee, label="creates / returns"];
+  }
+
+  subgraph cluster_facade {
+    label="<<Facade>>  Facade Pattern"; color="#64748B"; style="rounded";
+    CheckoutFacade [label="{CheckoutFacade|placeOrder(Order)}"];
+    InventoryService [label="{InventoryService|checkStock(Order) : boolean}"];
+    ShippingService [label="{ShippingService|shipOrder(Order)}"];
+    NotificationService [label="{NotificationService|sendNotification(Order)}"];
+    CheckoutFacade -> InventoryService [dir=both, arrowtail=odiamond, arrowhead=none, label="uses"];
+    CheckoutFacade -> ShippingService [dir=both, arrowtail=odiamond, arrowhead=none, label="uses"];
+    CheckoutFacade -> NotificationService [dir=both, arrowtail=odiamond, arrowhead=none, label="uses"];
+    CheckoutFacade -> Order [style=dashed, arrowhead=vee, label="coordinates"];
+  }
+}

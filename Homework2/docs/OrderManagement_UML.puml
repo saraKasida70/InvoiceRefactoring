@@ -1,0 +1,66 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "State Pattern <<State>>" {
+  interface OrderState
+  class Order
+  class PendingState
+  class PaidState
+  class ShippedState
+  class DeliveredState
+  class CancelledState
+
+  OrderState <|.. PendingState
+  OrderState <|.. PaidState
+  OrderState <|.. ShippedState
+  OrderState <|.. DeliveredState
+  OrderState <|.. CancelledState
+  Order o--> OrderState : current state
+}
+
+package "Strategy Pattern <<Strategy>>" {
+  interface PaymentStrategy
+  class CardPayment
+  class CashOnDelivery
+
+  PaymentStrategy <|.. CardPayment
+  PaymentStrategy <|.. CashOnDelivery
+  Order o--> PaymentStrategy : selected payment
+}
+
+package "Adapter Pattern <<Adapter>>" {
+  class PayPalAdapter
+  class ExternalPayPalLib
+
+  PaymentStrategy <|.. PayPalAdapter
+  PayPalAdapter o--> ExternalPayPalLib : adapts
+}
+
+package "Decorator Pattern <<Decorator>>" {
+  interface OrderService
+  class BasicOrderService
+  class CachingOrderService
+  class LoggingOrderService
+
+  OrderService <|.. BasicOrderService
+  OrderService <|.. CachingOrderService
+  OrderService <|.. LoggingOrderService
+  CachingOrderService o--> OrderService : wraps
+  LoggingOrderService o--> OrderService : wraps
+  BasicOrderService ..> Order : creates / returns
+}
+
+package "Facade Pattern <<Facade>>" {
+  class CheckoutFacade
+  class InventoryService
+  class ShippingService
+  class NotificationService
+
+  CheckoutFacade o--> InventoryService
+  CheckoutFacade o--> ShippingService
+  CheckoutFacade o--> NotificationService
+  CheckoutFacade ..> Order : placeOrder(Order)
+}
+@enduml
